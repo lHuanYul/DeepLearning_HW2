@@ -1,0 +1,30 @@
+# ── 憑證 (絕對不可上傳) ──
+.kaggle/
+kaggle.json
+access_token.json
+.env
+
+# ── 資料集 (程式執行時自動下載，不納入版本控制) ──
+download/dataset/
+
+# ── 訓練輸出 (模型權重、圖表、報告) ──
+outputs/
+*.pt
+*.pth
+*.ckpt
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ── 編輯器 / 系統 ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

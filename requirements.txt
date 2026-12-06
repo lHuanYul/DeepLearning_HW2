@@ -1,0 +1,10 @@
+# 深度學習框架：直接 pip install 為 CPU 版；GPU 版請在 GUI「套件安裝」分頁選擇，或執行 python -m display.installer --torch gpu
+torch
+torchvision
+# 數值運算與繪圖
+numpy
+matplotlib
+# 影像處理 (torchvision 讀圖、GUI 結果預覽)
+pillow
+# 資料集自動下載 (Kaggle)
+kagglehub
