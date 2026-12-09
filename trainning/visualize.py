@@ -38,7 +38,7 @@ def _denorm(img):
     return img.squeeze(-1) if c == 1 else img
 
 
-def show_samples(dataset, classes, name="samples.png"):
+def show_samples(dataset, classes, name=cfg.OUTPUT_NAMES["samples"]):
     """訓練前隨機顯示 5x5 訓練圖片。"""
     r, c = cfg.SAMPLE_GRID
     idx = random.sample(range(len(dataset)), min(r * c, len(dataset)))
@@ -52,7 +52,7 @@ def show_samples(dataset, classes, name="samples.png"):
     _finish(fig, name)
 
 
-def show_architecture(num_classes, name="model_architecture.png"):
+def show_architecture(num_classes, name=cfg.OUTPUT_NAMES["architecture"]):
     """網路模型架構圖 (各層尺寸、卷積核、神經元、參數數)。"""
     layers = arch_diagram.build_layers(cfg, num_classes)
     fig = plt.figure(figsize=arch_diagram.figure_size(layers))
@@ -60,7 +60,7 @@ def show_architecture(num_classes, name="model_architecture.png"):
     _finish(fig, name)
 
 
-def plot_history(history, name="history.png"):
+def plot_history(history, name=cfg.OUTPUT_NAMES["history"]):
     """訓練集與驗證集的 accuracy / loss 曲線。"""
     ep = range(1, len(history["train_loss"]) + 1)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4))
@@ -75,7 +75,7 @@ def plot_history(history, name="history.png"):
     _finish(fig, name)
 
 
-def plot_confusion_matrix(cm, classes, name="confusion_matrix.png"):
+def plot_confusion_matrix(cm, classes, name=cfg.OUTPUT_NAMES["confusion"]):
     cm = cm.numpy()
     fig, ax = plt.subplots(figsize=(1 + len(classes) * 0.8, 1 + len(classes) * 0.8))
     im = ax.imshow(cm, cmap="Blues")
@@ -91,7 +91,7 @@ def plot_confusion_matrix(cm, classes, name="confusion_matrix.png"):
     _finish(fig, name)
 
 
-def show_predictions(dataset, y_true, y_pred, probs, classes, name="predictions.png"):
+def show_predictions(dataset, y_true, y_pred, probs, classes, name=cfg.OUTPUT_NAMES["predictions"]):
     """測試集隨機圖片的預測結果，綠色=正確、紅色=錯誤。"""
     r, c = cfg.PRED_GRID
     idx = random.sample(range(len(dataset)), min(r * c, len(dataset)))

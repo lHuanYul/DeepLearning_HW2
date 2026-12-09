@@ -3,6 +3,7 @@
 
     python download/download.py                 # 下載 config.ACTIVE 指定的資料集
     python download/download.py --dataset fruit
+    python download/download.py --dataset flowers  # 第二種資料集：花卉 5 類
     python download/download.py --force         # 重新下載並重新整理
 
 流程：
@@ -202,7 +203,7 @@ def _place(src, dst):
         shutil.copy2(src, dst)
 
 
-def organize(src, dst=M.paths.dataset, allowed_classes=None):
+def organize(src, dst=M.paths.dataset, allowed_classes=None, max_per_class=M.MAX_PER_CLASS, name=None):
     import numpy as np
 
     by_class = select_classes(collect_images(src, allowed_classes))
@@ -230,7 +231,7 @@ def organize(src, dst=M.paths.dataset, allowed_classes=None):
                 print(f"  {c}: 門檻 {M.DEDUP_THRESHOLD} 群數不足，自動降為 {th:.3f} ({n_groups[c]} 群)")
         else:
             parts = split_random(len(files), M.SPLIT_RATIO, rng)
-        parts = subsample(parts, M.MAX_PER_CLASS, rng)
+        parts = subsample(parts, max_per_class, rng)
 
         # 洩漏檢查：驗證 / 測試圖與「最相似訓練圖」的距離 (越接近 0 代表越像重複圖)
         tr = feats[parts[0]]
@@ -247,7 +248,9 @@ def organize(src, dst=M.paths.dataset, allowed_classes=None):
             counts[split][c] = len(part)
 
     info = {
+        "dataset": name,
         "source": str(src),
+        "max_per_class": max_per_class,
         "split_method": method,
         "dedup_threshold": M.DEDUP_THRESHOLD if method == "group" else None,
         "classes": list(by_class),
@@ -268,7 +271,7 @@ def organize(src, dst=M.paths.dataset, allowed_classes=None):
 
 def report(info):
     print("\n" + "=" * 60)
-    print(f"整理完成 → {M.paths.dataset}")
+    print(f"整理完成 → {M.paths.dataset}" + (f"  (資料集 {info['dataset']})" if info.get("dataset") else ""))
     print(f"類別數 {info['num_classes']}，總張數 {info['total']}")
     s = info["split"]
     print(f"訓練 {s['train']} / 驗證 {s['val']} / 測試 {s['test']}")
@@ -301,7 +304,8 @@ def main():
     ds = M.get_dataset(args.dataset)
     setup_credentials()
     raw = download(ds.url, force=args.force)
-    info = organize(raw, allowed_classes=ds.classes)
+    info = organize(raw, allowed_classes=ds.classes,
+                    max_per_class=getattr(ds, "max_per_class", M.MAX_PER_CLASS), name=args.dataset)
     report(info)
 
 

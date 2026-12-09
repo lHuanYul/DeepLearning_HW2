@@ -105,9 +105,9 @@ def compare_losses(num_classes, loaders, device):
         h = _run_one(num_classes, loaders, device, name, cfg.OPTIMIZER)
         results[zh(name)] = h
         rows.append(_row(zh(name), h))
-    _save(rows, f"不同損失函數比較 (optimizer 優化器 = {zh(cfg.OPTIMIZER)})", "compare_loss")
+    _save(rows, f"不同損失函數比較 (optimizer 優化器 = {zh(cfg.OPTIMIZER)})", cfg.OUTPUT_NAMES["loss_table"])
     viz.plot_compare_curves(results, "val_acc", "Val Accuracy 驗證準確率 - Loss Functions 損失函數",
-                            "compare_loss_curve.png")
+                            cfg.OUTPUT_NAMES["loss_curve"])
     return results
 
 
@@ -118,11 +118,11 @@ def compare_optimizers(num_classes, loaders, device):
         h = _run_one(num_classes, loaders, device, cfg.LOSS_FN, name)
         results[zh(name)] = h
         rows.append(_row(zh(name), h))
-    _save(rows, f"不同學習法則比較 (loss 損失函數 = {zh(cfg.LOSS_FN)})", "compare_optimizer")
+    _save(rows, f"不同學習法則比較 (loss 損失函數 = {zh(cfg.LOSS_FN)})", cfg.OUTPUT_NAMES["optimizer_table"])
     viz.plot_compare_curves(results, "val_acc", "Val Accuracy 驗證準確率 - Optimizers 優化器",
-                            "compare_optimizer_curve.png")
+                            cfg.OUTPUT_NAMES["optimizer_curve"])
     viz.plot_compare_curves(results, "train_loss", "Train Loss 訓練損失 - Optimizers 優化器",
-                            "compare_optimizer_loss.png")
+                            cfg.OUTPUT_NAMES["optimizer_loss"])
     return results
 
 
@@ -140,10 +140,10 @@ def compare_architectures(num_classes, loaders, device):
     headers = [HEADERS[0], "架構", *HEADERS[1:]]
     _save(rows, f"不同架構 / 可調參數個數比較 (loss 損失函數 = {zh(cfg.LOSS_FN)}, "
                 f"optimizer 優化器 = {zh(cfg.OPTIMIZER)})",
-          "compare_arch", headers)
+          cfg.OUTPUT_NAMES["arch_table"], headers)
     viz.plot_compare_curves(results, "val_acc", "Val Accuracy 驗證準確率 - Architectures 架構",
-                            "compare_arch_curve.png")
-    viz.plot_params_vs_acc(results, "compare_arch_params.png")
+                            cfg.OUTPUT_NAMES["arch_curve"])
+    viz.plot_params_vs_acc(results, cfg.OUTPUT_NAMES["arch_params"])
     return results
 
 

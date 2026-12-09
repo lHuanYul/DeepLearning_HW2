@@ -37,14 +37,14 @@ def main():
     viz.show_samples(train_loader.dataset, classes)
     model = CNN(num_classes).to(device)
     arch = summary(model)
-    (cfg.OUTPUT_DIR / "model_summary.txt").write_text(arch, encoding="utf-8")
+    (cfg.OUTPUT_DIR / cfg.OUTPUT_NAMES["summary"]).write_text(arch, encoding="utf-8")
     viz.show_architecture(num_classes)
 
     # 3. 訓練
     criterion = engine.build_loss()
     optimizer = engine.build_optimizer(model)
     history = engine.fit(model, train_loader, val_loader, criterion, optimizer, device)
-    torch.save(model.state_dict(), cfg.OUTPUT_DIR / "best_model.pt")
+    torch.save(model.state_dict(), cfg.OUTPUT_DIR / cfg.OUTPUT_NAMES["model"])
     print(f"訓練時間 {history['time']:.1f}s，共 {history['epochs_run']} epochs")
 
     # 4. 訓練後：accuracy / loss 曲線
@@ -56,7 +56,7 @@ def main():
     y_true, y_pred, probs = engine.predict(model, test_loader, device)
     cm, report = engine.classification_report(y_true, y_pred, classes)
     print(report)
-    (cfg.OUTPUT_DIR / "test_report.txt").write_text(
+    (cfg.OUTPUT_DIR / cfg.OUTPUT_NAMES["report"]).write_text(
         f"測試損失 Test loss {test_loss:.4f}\n測試準確率 Test acc {test_acc:.4f}\n\n{report}", encoding="utf-8")
     viz.plot_confusion_matrix(cm, classes)
 

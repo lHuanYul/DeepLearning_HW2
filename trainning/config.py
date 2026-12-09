@@ -14,6 +14,26 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "download" / "dataset"
 # 輸出資料夾：圖表、模型權重、評估報告、比較表
 OUTPUT_DIR = ROOT_DIR / "outputs"
+# 輸出檔名：開頭編號對應作業要求 (2) / (3) 的項目，在檔案總管與 GUI 中會依作業順序排列
+#   比較表 (*_table) 不含副檔名，會同時輸出 .csv 與 .png
+OUTPUT_NAMES = {
+    "samples": "2-1_訓練圖片5x5.png",
+    "summary": "2-2_網路模型架構.txt",
+    "architecture": "2-2_網路模型架構圖.png",
+    "history": "2-3_訓練集與驗證集accuracy_loss圖.png",
+    "report": "2-4_模型評估報告.txt",
+    "confusion": "2-4_模型評估混淆矩陣.png",
+    "predictions": "2-5_測試集預測結果.png",
+    "model": "最佳模型權重.pt",
+    "loss_table": "3-1_不同損失函數比較表",
+    "loss_curve": "3-1_不同損失函數驗證準確率曲線.png",
+    "optimizer_table": "3-2_不同學習法則比較表",
+    "optimizer_curve": "3-2_不同學習法則驗證準確率曲線.png",
+    "optimizer_loss": "3-2_不同學習法則訓練損失曲線.png",
+    "arch_table": "3-3_可調參數個數比較表",
+    "arch_curve": "3-3_可調參數個數驗證準確率曲線.png",
+    "arch_params": "3-3_可調參數個數與準確率及訓練時間.png",
+}
 
 # ──────────────────────────────── 資料 ────────────────────────────────
 # 輸入影像縮放為 IMAGE_SIZE x IMAGE_SIZE (fruit 資料集原圖為 100x100)；越大越準但越慢

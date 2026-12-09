@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TRAIN_SCRIPT = ROOT / "trainning" / "main.py"
 DOWNLOAD_SCRIPT = ROOT / "download" / "download.py"
 DATASET_INFO = ROOT / "download" / "dataset" / "dataset_info.json"
+ADDRESS_FILE = ROOT / "download" / "address.py"
 CONFIG_FILE = ROOT / "trainning" / "config.py"
 ARCH_FILE = ROOT / "trainning" / "arch_diagram.py"
 OUTPUT_DIR = ROOT / "outputs"
@@ -248,6 +249,12 @@ class TrainTab(ttk.Frame):
 
         btns = ttk.Frame(self)
         btns.pack(fill="x", pady=8)
+        # 資料集清單來自 download/address.py；下拉選單顯示「名稱 - 說明」
+        self.datasets = self._load_datasets()
+        self.var_dataset = tk.StringVar(value=next(
+            (label for label, key in self.datasets.items() if key == self._active_dataset), ""))
+        ttk.Combobox(btns, textvariable=self.var_dataset, values=list(self.datasets), state="readonly",
+                     width=36).pack(side="left", padx=(0, 6))
         self.btn_download = ttk.Button(btns, text="⬇ 下載資料集", command=self.download)
         self.btn_download.pack(side="left", padx=(0, 6))
         self.btn_start = ttk.Button(btns, text="▶ 開始訓練", command=self.start)
@@ -273,7 +280,8 @@ class TrainTab(ttk.Frame):
         else:
             import json
             info = json.loads(DATASET_INFO.read_text(encoding="utf-8"))
-            text = f"資料集：{info['num_classes']} 類、{info['total']} 張"
+            name = f"{info['dataset']}，" if info.get("dataset") else ""
+            text = f"資料集：{name}{info['num_classes']} 類、{info['total']} 張"
         self.hint.configure(text=text, foreground=C["ok"] if "資料集：" in text else C["err"])
 
     def _update_buttons(self):
@@ -283,8 +291,22 @@ class TrainTab(ttk.Frame):
         self.btn_download.configure(state="normal" if self.ready and not busy else "disabled")
         self.btn_stop.configure(state="normal" if busy else "disabled")
 
+    def _load_datasets(self):
+        """讀取 address.py 的 DATASETS，回傳 {顯示文字: 資料集名稱}。"""
+        try:
+            mod = _load_module("hw2_address", ADDRESS_FILE)
+        except Exception:
+            self._active_dataset = None
+            return {}
+        self._active_dataset = mod.ACTIVE
+        return {f"{k} - {getattr(v, 'note', '')}".rstrip(" -"): k for k, v in mod.DATASETS.items()}
+
     def download(self):
-        self._launch("download", [sys.executable, "-u", str(DOWNLOAD_SCRIPT)], {}, "下載資料集中...")
+        cmd = [sys.executable, "-u", str(DOWNLOAD_SCRIPT)]
+        key = self.datasets.get(self.var_dataset.get())
+        if key:
+            cmd += ["--dataset", key]
+        self._launch("download", cmd, {}, f"下載資料集 {key or ''} 中...")
 
     def open_config(self):
         _open(CONFIG_FILE)
@@ -461,7 +483,7 @@ class ArchTab(ttk.Frame):
         self._arch.draw(fig, self._cfg, self._num_classes)
         fig.tight_layout()
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        path = OUTPUT_DIR / "model_architecture.png"
+        path = OUTPUT_DIR / self._cfg.OUTPUT_NAMES["architecture"]
         fig.savefig(path, dpi=150)
         self.app.set_status(f"已儲存 {path}")
         self.app.results.refresh()
