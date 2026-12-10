@@ -8,7 +8,7 @@ access_token.json
 download/dataset/
 
 # ── 訓練輸出 (模型權重、圖表、報告) ──
-outputs/
+# outputs/
 *.pt
 *.pth
 *.ckpt

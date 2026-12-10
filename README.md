@@ -21,7 +21,7 @@ python main.py
    1. 在「PyTorch 版本」選擇 CPU 版或 GPU 版（有 NVIDIA 顯示卡時建議 GPU 版）。
    2. 按「一鍵安裝未安裝套件」。已經裝好 PyTorch 的話，按「切換為所選版本」可以在 CPU 版和 GPU 版之間切換。
 2. **模型訓練**：
-   1. 在下拉選單選擇資料集（fruit 或 flowers），按「⬇ 下載資料集」，程式會自動下載資料並切分為 train / val / test。
+   1. 在下拉選單選擇資料集（fruit、flowers 或 vegetable），按「⬇ 下載資料集」，程式會自動下載資料並切分為 train / val / test。
    2. 選擇「運算裝置」（自動 / CPU / GPU），再按「▶ 開始訓練」。
 3. **模型架構**：顯示網路架構圖，以及各層的輸出尺寸、卷積核、神經元個數與參數數。
 4. **結果檢視**：瀏覽 `outputs/` 中的圖表與報告。檔名開頭的編號對應作業要求的項目，所以清單會依作業順序排列。
@@ -33,7 +33,7 @@ python main.py
 ```bash
 pip install -r requirements.txt                 # CPU 版 PyTorch
 python -m display.installer --torch gpu         # （選用）切換為 GPU 版；改回 CPU 版用 --torch cpu
-python download/download.py     # 下載並整理資料集（預設 fruit；加 --dataset flowers 改用花卉）
+python download/download.py     # 下載並整理資料集（預設 fruit；加 --dataset flowers 改用花卉、--dataset vegetable 改用蔬菜）
 python trainning/main.py        # 訓練、評估、比較實驗
 ```
 
@@ -47,7 +47,7 @@ python trainning/main.py        # 訓練、評估、比較實驗
 |---|---|
 | 自訂 CNN 架構（卷積層、池化層、全連接層、卷積核尺寸與個數） | [trainning/config.py](trainning/config.py) 中的 `CONV_BLOCKS`、`DENSE_UNITS` 等參數 → [trainning/model.py](trainning/model.py) |
 | 資料自動下載，不存放於雲端硬碟 | [download/download.py](download/download.py)（使用 kagglehub） |
-| 至少 5 類、2000 筆，切分為訓練 70% / 驗證 20% / 測試 10% | fruit：33 類、6,600 張（train 4,620 / val 1,320 / test 660）<br>flowers：5 類、4,317 張（train 3,022 / val 865 / test 430）<br>下載後會自動檢查是否符合要求 |
+| 至少 5 類、2000 筆，切分為訓練 70% / 驗證 20% / 測試 10% | fruit：33 類、13,191 張（train 9,234 / val 2,638 / test 1,319）<br>flowers：5 類、2,000 張（train 1,400 / val 400 / test 200）<br>vegetable：15 類、6,000 張（train 4,200 / val 1,200 / test 600）<br>下載後會自動檢查是否符合要求 |
 | (2) 訓練前隨機顯示 5x5 訓練圖片 | `2-1_訓練圖片5x5.png` |
 | (2) 訓練前顯示網路模型架構（卷積核尺寸與個數、神經元個數、參數個數） | `2-2_網路模型架構.txt`、`2-2_網路模型架構圖.png`、GUI「模型架構」分頁 |
 | (2) 訓練後顯示訓練集與驗證集的 accuracy / loss 圖 | `2-3_訓練集與驗證集accuracy_loss圖.png` |
@@ -77,7 +77,7 @@ HW2/
 │  ├─ config.py            所有模型與訓練超參數
 │  ├─ main.py              訓練主流程
 │  ├─ model.py             依 config 建立 CNN、模型摘要
-│  ├─ dataset.py           前處理、資料增強、DataLoader
+│  ├─ dataset.py           前處理、資料增強、批次載入
 │  ├─ engine.py            損失函數、優化器、學習率排程、訓練與評估迴圈
 │  ├─ compare.py           損失函數 / 優化器 / 架構比較實驗
 │  ├─ arch_diagram.py      網路架構圖（只依 config 計算，不需 torch）
@@ -97,11 +97,14 @@ HW2/
 
 | 名稱 | 來源 | 類別 | 使用張數 | 影像 |
 |---|---|---|---|---|
-| `fruit`（預設） | [Kaggle - sshikamaru/fruit-recognition](https://www.kaggle.com/datasets/sshikamaru/fruit-recognition) | 33 類水果 | 每類取 200 張，共 6,600 張 | 100x100，白底、旋轉中水果的連續影格 |
-| `flowers` | [Kaggle - alxmamaev/flowers-recognition](https://www.kaggle.com/datasets/alxmamaev/flowers-recognition) | 5 類花卉：daisy、dandelion、rose、sunflower、tulip | 全部取用，共 4,317 張 | 約 320x240 的一般照片，背景複雜 |
+| `fruit`（預設） | [Kaggle - sshikamaru/fruit-recognition](https://www.kaggle.com/datasets/sshikamaru/fruit-recognition) | 33 類水果 | 每類取 400 張，約 13,200 張 | 100x100，白底、旋轉中水果的連續影格 |
+| `flowers` | [Kaggle - alxmamaev/flowers-recognition](https://www.kaggle.com/datasets/alxmamaev/flowers-recognition) | 5 類花卉：daisy、dandelion、rose、sunflower、tulip | 每類取 400 張，共 2,000 張 | 約 320x240 的一般照片，背景複雜 |
+| `vegetable` | [Kaggle - misrakahmed/vegetable-image-dataset](https://www.kaggle.com/datasets/misrakahmed/vegetable-image-dataset) | 15 類蔬菜：Bean、Bitter_Gourd、Bottle_Gourd、Brinjal、Broccoli、Cabbage、Capsicum、Carrot、Cauliflower、Cucumber、Papaya、Potato、Pumpkin、Radish、Tomato | 每類取 400 張，共 6,000 張 | 224x224 照片 |
 
 - **fruit**：原始資料中 `test/test` 的 5,641 張圖片沒有標註類別，所以會略過。
-- **flowers**：每類只有 733～1,052 張。若沿用每類 200 張的上限，只剩 1,000 張，低於作業要求的 2,000 張，所以在 `address.py` 用 `max_per_class=None` 改為全部取用。這是真實拍攝的照片，背景、角度、光線差異大，比 fruit 難分類，較能看出不同模型設定之間的差距。分群切分後，測試圖與最相似訓練圖的 RMS 距離中位數為 0.202，沒有資料洩漏的疑慮。
+- **三個資料集使用相同設定**：每類 400 張（訓練 280 / 驗證 80 / 測試 40）、同樣的分群切分、輸入尺寸、模型與超參數，差別只在資料本身，因此結果可以互相比較。`python trainning/run_datasets.py` 會依序跑完三個資料集並產生跨資料集比較表（見〈三個資料集的比較〉）。
+- **flowers**：每類只有 733～1,052 張，取 400 張後共 2,000 張，剛好達到作業下限。這是真實拍攝的照片，背景、角度、光線差異大，比 fruit 難分類，較能看出不同模型設定之間的差距。
+- **vegetable**：每類 1,400 張，共 21,000 張（下載約 560 MB）。原始資料已分好 train / validation / test，程式會合併後依 70/20/10 重新切分，每類取 400 張。
 - **切換資料集**：重新下載會覆蓋 `download/dataset/train|val|test`，之後需要重新訓練。模型的輸出層會依類別數自動調整，不需要修改 `config.py`。
 - **Kaggle 憑證**：這是公開資料集，不需要憑證也能下載。若要使用帳號下載，到 [Kaggle API 設定頁](https://www.kaggle.com/settings/api) 建立 Token，再把下載的 `kaggle.json` 放到 `download/.kaggle/kaggle.json`。
 
@@ -145,7 +148,9 @@ HW2/
 | 轉為張量 | 像素值 0~255 → 0~1，形狀 (3, 64, 64) | 同左 |
 | 正規化 | `(x - mean) / std`，使用 ImageNet 的平均值與標準差 | 同左 |
 
-之後以 `DataLoader` 每批取 32 張（`BATCH_SIZE`），訓練集每個 epoch 會重新打亂順序。
+之後每批取 32 張（`BATCH_SIZE`），訓練集每個 epoch 會重新打亂順序。
+
+為了縮短訓練時間，所有圖片只在開始時讀取、縮放一次，以 uint8 張量存在記憶體（有 GPU 時直接放在 GPU 上），之後每個 epoch 不必重新解碼 JPEG；資料增強也改為整批一起做，效果與 torchvision 的 `RandomHorizontalFlip`、`RandomRotation`、`ColorJitter` 相同。
 
 ### 2. 網路架構（[trainning/model.py](trainning/model.py)）
 
@@ -267,6 +272,8 @@ HW2/
 - 對 logits 取 softmax 得到各類機率，機率最高者為預測類別。
 - 由預測結果建立混淆矩陣，計算每類的 precision、recall、F1，輸出 `2-4_模型評估報告.txt` 與 `2-4_模型評估混淆矩陣.png`。
 - 隨機挑選 5x5 張測試圖，標示真實類別、預測類別與信心度，輸出 `2-5_測試集預測結果.png`。
+- **錯誤分析**：評估報告最後列出最常混淆的類別組合（例如「A → B：5 張」）；預測錯誤的測試圖依信心度由高到低排列，輸出 `2-5_測試集錯誤樣本.png`，排在前面的是模型「很有把握卻答錯」的圖，最能看出模型的弱點。
+- **特徵圖**：一張測試圖在第一層與最後一層卷積的輸出，輸出 `延伸1_卷積層特徵圖.png`。淺層保留邊緣與顏色，深層尺寸小、較抽象。
 
 ### 5. 比較實驗（[trainning/compare.py](trainning/compare.py)）
 
@@ -276,7 +283,12 @@ HW2/
 - **學習法則**：固定損失函數為 CrossEntropy，比較 `OPTIMIZER_OPTIONS`。
 - **網路架構**：暫時覆寫 `config` 中的架構參數，比較 `ARCH_OPTIONS` 的參數量、訓練時間與準確率。
 
-結果整理成 CSV 表格與曲線圖，輸出於 `outputs/3-*`。
+結果整理成 CSV 表格與曲線圖，輸出於 `outputs/3-*`。表格除了準確率與時間，還列出：
+
+- **最佳 epoch**：驗證 loss 最低的那一輪（表中的 Train / Val Acc 取自這一輪）。
+- **達 80% 的 epoch（收斂速度）**：驗證準確率第一次達到 `CONVERGE_ACC` 的 epoch，越小收斂越快；15 個 epoch 內都沒達到則標示「未達」。驗證準確率曲線上的灰色虛線就是這個門檻。
+
+最後是**多種子重複實驗**：`MULTISEED_ARCHS` 中的每個架構以 `MULTISEED_SEEDS` 的種子各重訓一次，輸出 `延伸2_多種子重複實驗表`。兩個架構的平均差距若小於標準差，就不能說哪一個比較好，只是隨機波動。
 
 ---
 
@@ -298,6 +310,9 @@ HW2/
 | `OPTIMIZER_OPTIONS` | 學習法則比較清單 | sgd, adam, rmsprop, adamw, adagrad |
 | `ARCH_OPTIONS` | 架構比較清單（參數量約 9 千到 127 萬） | baseline, tiny, kernel5x5, wide, flatten+fc512 |
 | `COMPARE_EPOCHS` | 比較實驗中每組設定訓練的 epoch 數 | 15 |
+| `CONVERGE_ACC` | 收斂速度欄位：驗證準確率第一次達到此值的 epoch；曲線圖也會畫這條參考線 | 0.8 |
+| `RUN_MULTISEED` / `MULTISEED_ARCHS` / `MULTISEED_SEEDS` | 多種子重複實驗：開關 / 要重複的架構 / 種子 | True / baseline、wide / 1、2、3 |
+| `ERROR_SAMPLES` / `TOP_CONFUSIONS` | 錯誤樣本圖最多顯示幾張 / 報告列出前幾組混淆 | 20 / 5 |
 
 修改 `config.py` 後，在 GUI「模型架構」分頁按「⟳ 重新載入」，即可看到新的架構圖與參數數。
 
@@ -305,11 +320,11 @@ HW2/
 
 | 參數 | 說明 | 目前值 |
 |---|---|---|
-| `DATASETS`（address.py） | 所有資料集的下載地址；每筆可用 `max_per_class` 覆寫每類張數上限 | fruit、flowers、dog-cat |
+| `DATASETS`（address.py） | 所有資料集的下載地址；每筆可用 `max_per_class` 覆寫每類張數上限 | fruit、flowers、vegetable |
 | `ACTIVE`（address.py） | 預設下載的資料集（GUI 下拉選單的預設值） | fruit |
 | `SPLIT_RATIO` | 訓練 / 驗證 / 測試的比例 | (0.7, 0.2, 0.1) |
 | `SPLIT_METHOD` | `group`（分群切分，避免洩漏）或 `random` | group |
-| `MAX_PER_CLASS` | 每類最多取幾張，用來縮短訓練時間 | 200 |
+| `MAX_PER_CLASS` | 每類最多取幾張；三個資料集統一使用，結果才能互相比較 | 400 |
 | `MAX_CLASSES` | 只取圖片數最多的前 N 類 | None（全部） |
 
 修改資料設定後，需要重新執行下載程式（GUI 按「下載資料集」）。已經下載過的原始檔不會重新下載，只會重新整理。
@@ -318,15 +333,15 @@ HW2/
 
 ## 訓練時間參考
 
-以下是在無 GPU 的環境（純 CPU）下，使用 6,600 張圖片、64x64 輸入時，每個 epoch 的訓練時間：
+以下是在 RTX 5070 Ti（GPU 版 PyTorch）上、64x64 輸入、勾選比較實驗時的實測時間（主訓練 + 14 組比較實驗 + 6 次多種子實驗）：
 
-| 架構 | 可調參數 | 每 epoch 時間 |
-|---|---|---|
-| tiny | 9,393 | 約 5 秒 |
-| baseline（目前設定） | 167,729 | 約 7 秒 |
-| kernel5x5 | 369,201 | 約 8 秒 |
-| flatten+fc512 | 778,545 | 約 7 秒 |
-| wide | 1,266,881 | 約 13 秒 |
+| 資料集 | 張數 | 主訓練 | 全部流程 |
+|---|---|---|---|
+| fruit | 13,191 | 43.9 秒（38 epochs，提早停止） | 6.7 分鐘 |
+| flowers | 2,000 | 9.8 秒（50 epochs） | 1.2 分鐘 |
+| vegetable | 6,000 | 27.1 秒（50 epochs） | 3.3 分鐘 |
+
+圖片在開始時一次讀進 GPU 記憶體、資料增強整批在 GPU 上做，每個 epoch 不必重新解碼 JPEG；與舊版逐張讀圖相比，每個 epoch 快約 7 倍。沒有 GPU 時仍可執行，但會慢很多。
 
 如果想縮短時間，可以：
 
@@ -346,7 +361,6 @@ HW2/
 - **切換方式**：GUI「套件安裝」分頁會顯示目前安裝的版本與偵測到的顯示卡，選擇後按「切換為所選版本」即可。
 - **CUDA 版本**：要改用其他 CUDA 版本，修改 [display/installer.py](display/installer.py) 的 `TORCH_BUILDS`。
 - **指定 GPU 但無法使用時**：例如裝的是 CPU 版，訓練會自動改用 CPU，並在輸出中說明原因。
-- **GPU 版還不夠快時**：資料讀取和資料增強仍在 CPU 上執行，可把 `NUM_WORKERS` 調為 4，讓讀圖速度跟上。
 
 ---
 
@@ -362,11 +376,35 @@ HW2/
 | `3-1_不同損失函數比較表.csv / .png`、`3-1_不同損失函數驗證準確率曲線.png` | 損失函數比較（表格與曲線） |
 | `3-2_不同學習法則比較表.csv / .png`、`3-2_不同學習法則驗證準確率曲線.png`、`3-2_不同學習法則訓練損失曲線.png` | 學習法則比較（表格與曲線） |
 | `3-3_可調參數個數比較表.csv / .png`、`3-3_可調參數個數驗證準確率曲線.png`、`3-3_可調參數個數與準確率及訓練時間.png` | 架構與可調參數個數比較（表格、曲線、參數量對準確率與時間的散佈圖） |
+| `2-5_測試集錯誤樣本.png` | 預測錯誤的測試圖，依信心度由高到低排列 |
+| `延伸1_卷積層特徵圖.png` | 一張測試圖在第一層與最後一層卷積的特徵圖 |
+| `延伸2_多種子重複實驗表.csv / .png` | 同一架構以不同亂數種子重訓，各次結果與平均 ± 標準差 |
 | `最佳模型權重.pt` | 驗證 loss 最低時的模型權重 |
 
 檔名統一定義在 [trainning/config.py](trainning/config.py) 的 `OUTPUT_NAMES`，要改名只需修改該處。
 
 ---
+
+## 三個資料集的比較
+
+```bash
+python trainning/run_datasets.py               # 依序整理並訓練 fruit、flowers、vegetable
+python trainning/run_datasets.py --summary-only  # 不訓練，只重新產生比較表
+```
+
+三個資料集使用完全相同的設定（每類 400 張、70/20/10 分群切分、64x64、同一個模型、超參數與亂數種子），差別只在資料本身。每個資料集的輸出移到 `outputs/<資料集>/` 分類存放，`outputs/` 最上層只留跨資料集比較表：`延伸3_資料集比較表`（主訓練結果）與 `延伸3_資料集比較實驗表`（3-1～3-3 每個設定在各資料集的測試準確率）。
+
+| 資料集 | 類別數 | 隨機猜測 | 測試準確率 | Macro F1 | 達 80% 的 epoch | 最常混淆 |
+|---|---|---|---|---|---|---|
+| fruit | 33 | 3.0% | 99.6% | 0.995 | 5 | Cactus fruit → Lemon（4 張） |
+| flowers | 5 | 20.0% | 71.5% | 0.712 | 未達 | tulip → rose（13 張） |
+| vegetable | 15 | 6.7% | 90.2% | 0.903 | 20 | Cauliflower → Cabbage（5 張） |
+
+- **fruit 最簡單**：白底、單一水果，類別雖最多仍接近滿分。
+- **flowers 最難**：只有 5 類，但實拍照片背景複雜，花的顏色與形狀相近（tulip / rose）。
+- **vegetable 居中**：外觀相近的蔬菜（花椰菜、高麗菜、青花菜）最常混淆。
+- **比較實驗的結論在三個資料集大致一致**：RMSprop 在三個資料集都最差；wide 架構在 flowers 與 vegetable 最好。但多種子實驗顯示 flowers 上 baseline 與 wide 的差距小於標準差，不能說哪個比較好。
+- flowers 與 vegetable 跑滿 50 個 epoch 沒有提早停止，代表還有進步空間。
 
 ## 解讀結果時的注意事項
 

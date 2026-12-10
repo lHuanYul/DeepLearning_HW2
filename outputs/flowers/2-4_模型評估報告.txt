@@ -1,0 +1,18 @@
+測試損失 Test loss 0.7501
+測試準確率 Test acc 0.7150
+
+class 類別            precision 精確率     recall 召回率         f1 F1分數    support 樣本數
+daisy                           0.8235            0.7000            0.7568                40
+dandelion                       0.7500            0.6750            0.7105                40
+rose                            0.6154            0.8000            0.6957                40
+sunflower                       0.7292            0.8750            0.7955                40
+tulip                           0.7000            0.5250            0.6000                40
+accuracy 準確率                                                     0.7150               200
+macro avg 宏平均                0.7236            0.7150            0.7117               200
+
+最常混淆的類別 Top 5 confusions (真實 true → 預測 pred)
+  tulip → rose：13 張 (佔 tulip 測試圖的 32.5%)
+  dandelion → sunflower：8 張 (佔 dandelion 測試圖的 20.0%)
+  daisy → rose：6 張 (佔 daisy 測試圖的 15.0%)
+  rose → tulip：5 張 (佔 rose 測試圖的 12.5%)
+  tulip → dandelion：3 張 (佔 tulip 測試圖的 7.5%)

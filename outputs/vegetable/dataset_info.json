@@ -1,0 +1,128 @@
+{
+  "dataset": "vegetable",
+  "source": "C:\\Users\\HuanYu\\Desktop\\Codes\\Python\\DeepL\\HW2\\download\\dataset\\raw\\misrakahmed\\vegetable-image-dataset",
+  "max_per_class": 400,
+  "split_method": "group",
+  "dedup_threshold": 0.04,
+  "classes": [
+    "Bean",
+    "Bitter_Gourd",
+    "Bottle_Gourd",
+    "Brinjal",
+    "Broccoli",
+    "Cabbage",
+    "Capsicum",
+    "Carrot",
+    "Cauliflower",
+    "Cucumber",
+    "Papaya",
+    "Potato",
+    "Pumpkin",
+    "Radish",
+    "Tomato"
+  ],
+  "num_classes": 15,
+  "total": 6000,
+  "split": {
+    "train": 4200,
+    "val": 1200,
+    "test": 600
+  },
+  "leak_check": {
+    "val_to_train_rms_median": 0.1564,
+    "test_to_train_rms_median": 0.1598,
+    "test_to_train_rms_min_class": 0.1314
+  },
+  "per_class": {
+    "Bean": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1208
+    },
+    "Bitter_Gourd": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1074
+    },
+    "Bottle_Gourd": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1114
+    },
+    "Brinjal": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1325
+    },
+    "Broccoli": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1093
+    },
+    "Cabbage": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1298
+    },
+    "Capsicum": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1264
+    },
+    "Carrot": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 925
+    },
+    "Cauliflower": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1344
+    },
+    "Cucumber": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1153
+    },
+    "Papaya": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1119
+    },
+    "Potato": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1287
+    },
+    "Pumpkin": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1302
+    },
+    "Radish": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1252
+    },
+    "Tomato": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1385
+    }
+  }
+}

@@ -107,6 +107,63 @@ def show_predictions(dataset, y_true, y_pred, probs, classes, name=cfg.OUTPUT_NA
     _finish(fig, name)
 
 
+def show_errors(dataset, y_true, y_pred, probs, classes, name=cfg.OUTPUT_NAMES["errors"]):
+    """測試集預測錯誤的圖片，依信心度由高到低排列 (最「有把握卻答錯」的排前面)，用來找出模型的弱點。"""
+    wrong = (y_true != y_pred).nonzero().flatten().tolist()
+    total = len(wrong)
+    if not wrong:
+        print("測試集沒有預測錯誤，略過錯誤樣本圖")
+        return
+    wrong.sort(key=lambda i: -probs[i, y_pred[i]].item())
+    wrong = wrong[:cfg.ERROR_SAMPLES]
+    c = 5
+    r = (len(wrong) + c - 1) // c
+    fig, axes = plt.subplots(r, c, figsize=(c * 2.2, r * 2.7), squeeze=False)
+    for ax in axes.flat:
+        ax.axis("off")
+    for ax, i in zip(axes.flat, wrong):
+        img, _ = dataset[i]
+        t, p = y_true[i].item(), y_pred[i].item()
+        ax.imshow(_denorm(img), cmap="gray" if cfg.IN_CHANNELS == 1 else None)
+        ax.set_title(f"真實 T: {classes[t]}\n預測 P: {classes[p]} ({probs[i, p]:.2f})", fontsize=7, color="red")
+    fig.suptitle(f"Test Errors 測試集錯誤樣本 (共 {total} / {len(y_true)} 張錯誤，依信心度排序，顯示前 {len(wrong)} 張)")
+    _finish(fig, name)
+
+
+@torch.no_grad()
+def plot_feature_maps(model, dataset, device, index=0, name=cfg.OUTPUT_NAMES["feature_maps"]):
+    """一張測試圖在第一層與最後一層卷積的輸出 (特徵圖)：淺層看到邊緣顏色，深層是較抽象的特徵。"""
+    convs = [m for m in model.features.modules() if isinstance(m, torch.nn.Conv2d)]
+    picks = [("第一層卷積 first conv", convs[0]), ("最後一層卷積 last conv", convs[-1])]
+    outs, hooks = {}, []
+    for label, m in picks:
+        hooks.append(m.register_forward_hook(lambda _m, _i, o, label=label: outs.__setitem__(label, o[0].cpu())))
+    img, _ = dataset[index]
+    model.eval()
+    model(img.unsqueeze(0).to(device))
+    for h in hooks:
+        h.remove()
+
+    k = cfg.FEATURE_MAP_CHANNELS
+    fig, axes = plt.subplots(2, k + 1, figsize=((k + 1) * 1.6, 2 * 2.1))
+    for row, (label, _) in enumerate(picks):
+        fmap = outs[label]
+        axes[row, 0].imshow(_denorm(img), cmap="gray" if cfg.IN_CHANNELS == 1 else None)
+        axes[row, 0].set_title("input 輸入", fontsize=8)
+        for j in range(k):
+            ax = axes[row, j + 1]
+            if j < fmap.shape[0]:
+                ax.imshow(fmap[j].numpy(), cmap="viridis")
+                ax.set_title(f"#{j} ({fmap.shape[1]}x{fmap.shape[2]})", fontsize=7)
+        axes[row, 0].text(-0.15, 0.5, label, transform=axes[row, 0].transAxes, rotation=90,
+                          ha="right", va="center", fontsize=8)
+        for ax in axes[row]:
+            ax.set_xticks([])
+            ax.set_yticks([])
+    fig.suptitle("Feature Maps 卷積層特徵圖")
+    _finish(fig, name)
+
+
 def show_table(rows, headers, title, name):
     """將比較結果畫成表格圖片 (方便放入報告)；欄寬依內容長度自動調整。"""
     # 中文字約佔兩個英數字寬
@@ -136,6 +193,9 @@ def plot_compare_curves(results, key, title, name):
     fig, ax = plt.subplots(figsize=(7, 4))
     for label, h in results.items():
         ax.plot(range(1, len(h[key]) + 1), h[key], label=label)
+    if key == "val_acc":
+        # 收斂速度參考線：曲線越早越過此線，收斂越快
+        ax.axhline(cfg.CONVERGE_ACC, color="gray", ls="--", lw=1)
     ax.set(title=title, xlabel="Epoch 訓練回合", ylabel=METRIC_LABELS.get(key, key))
     ax.legend()
     _finish(fig, name)

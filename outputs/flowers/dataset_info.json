@@ -1,0 +1,58 @@
+{
+  "dataset": "flowers",
+  "source": "C:\\Users\\HuanYu\\Desktop\\Codes\\Python\\DeepL\\HW2\\download\\dataset\\raw\\alxmamaev\\flowers-recognition",
+  "max_per_class": 400,
+  "split_method": "group",
+  "dedup_threshold": 0.04,
+  "classes": [
+    "daisy",
+    "dandelion",
+    "rose",
+    "sunflower",
+    "tulip"
+  ],
+  "num_classes": 5,
+  "total": 2000,
+  "split": {
+    "train": 1400,
+    "val": 400,
+    "test": 200
+  },
+  "leak_check": {
+    "val_to_train_rms_median": 0.2103,
+    "test_to_train_rms_median": 0.2081,
+    "test_to_train_rms_min_class": 0.1768
+  },
+  "per_class": {
+    "daisy": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 762
+    },
+    "dandelion": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 1052
+    },
+    "rose": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 783
+    },
+    "sunflower": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 731
+    },
+    "tulip": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 977
+    }
+  }
+}

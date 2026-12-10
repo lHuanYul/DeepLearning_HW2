@@ -1,0 +1,254 @@
+{
+  "dataset": "fruit",
+  "source": "C:\\Users\\HuanYu\\Desktop\\Codes\\Python\\DeepL\\HW2\\download\\dataset\\raw\\sshikamaru\\fruit-recognition",
+  "max_per_class": 400,
+  "split_method": "group",
+  "dedup_threshold": 0.04,
+  "classes": [
+    "Apple Braeburn",
+    "Apple Granny Smith",
+    "Apricot",
+    "Avocado",
+    "Banana",
+    "Blueberry",
+    "Cactus fruit",
+    "Cantaloupe",
+    "Cherry",
+    "Clementine",
+    "Corn",
+    "Cucumber Ripe",
+    "Grape Blue",
+    "Kiwi",
+    "Lemon",
+    "Limes",
+    "Mango",
+    "Onion White",
+    "Orange",
+    "Papaya",
+    "Passion Fruit",
+    "Peach",
+    "Pear",
+    "Pepper Green",
+    "Pepper Red",
+    "Pineapple",
+    "Plum",
+    "Pomegranate",
+    "Potato Red",
+    "Raspberry",
+    "Strawberry",
+    "Tomato",
+    "Watermelon"
+  ],
+  "num_classes": 33,
+  "total": 13191,
+  "split": {
+    "train": 9234,
+    "val": 2638,
+    "test": 1319
+  },
+  "leak_check": {
+    "val_to_train_rms_median": 0.0808,
+    "test_to_train_rms_median": 0.0747,
+    "test_to_train_rms_min_class": 0.047
+  },
+  "per_class": {
+    "Apple Braeburn": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 55
+    },
+    "Apple Granny Smith": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 27
+    },
+    "Apricot": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 42
+    },
+    "Avocado": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 88
+    },
+    "Banana": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 149
+    },
+    "Blueberry": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 7
+    },
+    "Cactus fruit": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 102
+    },
+    "Cantaloupe": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 10
+    },
+    "Cherry": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 83
+    },
+    "Clementine": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 31
+    },
+    "Corn": {
+      "train": 280,
+      "val": 79,
+      "test": 40,
+      "groups": 12
+    },
+    "Cucumber Ripe": {
+      "train": 274,
+      "val": 79,
+      "test": 39,
+      "groups": 77
+    },
+    "Grape Blue": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 109
+    },
+    "Kiwi": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 23
+    },
+    "Lemon": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 15
+    },
+    "Limes": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 38
+    },
+    "Mango": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 33
+    },
+    "Onion White": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 8
+    },
+    "Orange": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 19
+    },
+    "Papaya": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 56
+    },
+    "Passion Fruit": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 32
+    },
+    "Peach": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 47
+    },
+    "Pear": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 46
+    },
+    "Pepper Green": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 36
+    },
+    "Pepper Red": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 19
+    },
+    "Pineapple": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 193
+    },
+    "Plum": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 56
+    },
+    "Pomegranate": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 105
+    },
+    "Potato Red": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 23
+    },
+    "Raspberry": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 80
+    },
+    "Strawberry": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 137
+    },
+    "Tomato": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 9
+    },
+    "Watermelon": {
+      "train": 280,
+      "val": 80,
+      "test": 40,
+      "groups": 70
+    }
+  }
+}

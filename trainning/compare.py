@@ -1,5 +1,6 @@
 """作業第 3 點：比較不同損失函數、不同優化器 (學習法則)、不同架構 (可調參數個數) 的效率。"""
 import csv
+import statistics
 from contextlib import contextmanager
 
 import torch
@@ -9,8 +10,10 @@ import engine
 import visualize as viz
 from model import CNN, count_params
 
+CONVERGE_HEADER = f"達 {cfg.CONVERGE_ACC:.0%} 的 epoch 收斂速度"
 HEADERS = ["設定", "可調參數", "Epochs 回合數", "訓練時間(s)", "s/epoch 每回合秒數",
-           "Train Acc 訓練準確率", "Val Acc 驗證準確率", "Val Loss 驗證損失", "Test Acc 測試準確率"]
+           "Train Acc 訓練準確率", "Val Acc 驗證準確率", "Val Loss 驗證損失", "Test Acc 測試準確率",
+           "最佳 epoch", CONVERGE_HEADER]
 
 # 比較項目的中文名稱 (表格與圖例顯示為「英文 中文」)
 ZH_NAMES = {
@@ -64,8 +67,14 @@ def describe_arch():
     return f"conv[{convs}] {k} | {cfg.FLATTEN_MODE} | fc[{fc}]{bn}"
 
 
-def _run_one(num_classes, loaders, device, loss_name, opt_name):
-    torch.manual_seed(cfg.SEED)
+def converge_epoch(val_acc, target=None):
+    """驗證準確率第一次達到 target 的 epoch (1 起算)；從未達到回傳「未達」。"""
+    target = cfg.CONVERGE_ACC if target is None else target
+    return next((i for i, a in enumerate(val_acc, 1) if a >= target), "未達")
+
+
+def _run_one(num_classes, loaders, device, loss_name, opt_name, seed=None):
+    torch.manual_seed(cfg.SEED if seed is None else seed)
     train_loader, val_loader, test_loader = loaders
     model = CNN(num_classes).to(device)
     criterion = engine.build_loss(loss_name)
@@ -84,7 +93,8 @@ def _row(label, h):
     return [label, f"{h['params']:,}", h["epochs_run"], f"{h['time']:.1f}",
             f"{h['time'] / h['epochs_run']:.2f}",
             f"{h['train_acc'][best]:.4f}", f"{h['val_acc'][best]:.4f}",
-            f"{h['val_loss'][best]:.4f}", f"{h['test_acc']:.4f}"]
+            f"{h['val_loss'][best]:.4f}", f"{h['test_acc']:.4f}",
+            best + 1, converge_epoch(h["val_acc"])]
 
 
 def _save(rows, title, name, headers=HEADERS):
@@ -147,7 +157,37 @@ def compare_architectures(num_classes, loaders, device):
     return results
 
 
+def compare_multiseed(num_classes, loaders, device):
+    """多種子重複實驗：同一架構換不同亂數種子重訓，用平均 ± 標準差判斷架構間的差距是否大於隨機波動。"""
+    archs = dict(cfg.ARCH_OPTIONS)
+    headers = ["設定", "Seed 種子", "Val Acc 驗證準確率", "Test Acc 測試準確率", CONVERGE_HEADER]
+    runs, summary = [], []
+    for name in cfg.MULTISEED_ARCHS:
+        if name not in archs:
+            print(f"⚠ MULTISEED_ARCHS 的 {name} 不在 ARCH_OPTIONS 中，略過")
+            continue
+        vals, tests = [], []
+        for seed in cfg.MULTISEED_SEEDS:
+            print(f"[多種子重複實驗] {zh(name)} seed 種子 = {seed} ...")
+            with override_config(**archs[name]):
+                h = _run_one(num_classes, loaders, device, cfg.LOSS_FN, cfg.OPTIMIZER, seed=seed)
+            best = min(range(len(h["val_loss"])), key=h["val_loss"].__getitem__)
+            vals.append(h["val_acc"][best])
+            tests.append(h["test_acc"])
+            runs.append([zh(name), seed, f"{vals[-1]:.4f}", f"{tests[-1]:.4f}", converge_epoch(h["val_acc"])])
+        sd = (lambda xs: statistics.stdev(xs) if len(xs) > 1 else 0.0)
+        summary.append([f"{zh(name)} 平均 ± 標準差", f"n = {len(vals)}",
+                        f"{statistics.mean(vals):.4f} ± {sd(vals):.4f}",
+                        f"{statistics.mean(tests):.4f} ± {sd(tests):.4f}", ""])
+    if runs:
+        _save(runs + summary, f"多種子重複實驗 (每組 {cfg.COMPARE_EPOCHS} epochs，"
+                              f"loss = {zh(cfg.LOSS_FN)}, optimizer = {zh(cfg.OPTIMIZER)})",
+              cfg.OUTPUT_NAMES["multiseed_table"], headers)
+
+
 def run_all(num_classes, loaders, device):
     compare_losses(num_classes, loaders, device)
     compare_optimizers(num_classes, loaders, device)
     compare_architectures(num_classes, loaders, device)
+    if cfg.RUN_MULTISEED:
+        compare_multiseed(num_classes, loaders, device)

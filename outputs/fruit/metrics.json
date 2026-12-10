@@ -1,0 +1,18 @@
+{
+  "num_classes": 33,
+  "split": [
+    9234,
+    2638,
+    1319
+  ],
+  "device": "cuda",
+  "test_acc": 0.9955,
+  "test_loss": 0.028,
+  "macro_f1": 0.9954,
+  "best_val_acc": 0.9973,
+  "epochs_run": 38,
+  "converge_epoch": 5,
+  "train_time_s": 43.9,
+  "total_time_s": 404.5,
+  "run_comparison": true
+}

@@ -503,7 +503,7 @@ class ResultTab(ttk.Frame):
         left.pack(side="left", fill="y")
         ttk.Button(left, text="重新整理", command=self.refresh).pack(fill="x")
         ttk.Button(left, text="開啟資料夾", command=self.open_folder).pack(fill="x", pady=4)
-        self.listbox = tk.Listbox(left, width=30, activestyle="none", relief="flat", highlightthickness=0)
+        self.listbox = tk.Listbox(left, width=42, activestyle="none", relief="flat", highlightthickness=0)
         self.listbox.pack(fill="y", expand=True)
         self.listbox.bind("<<ListboxSelect>>", self.on_select)
 
@@ -517,10 +517,14 @@ class ResultTab(ttk.Frame):
 
     def refresh(self):
         self.listbox.delete(0, "end")
-        self.files = sorted(p for p in OUTPUT_DIR.glob("*") if p.suffix.lower() in self.EXTS) \
+        # 先列 outputs/ 最上層 (最近一次訓練、跨資料集比較表)，再列 outputs/<資料集>/ 子資料夾
+        top = sorted(p for p in OUTPUT_DIR.glob("*") if p.suffix.lower() in self.EXTS) \
             if OUTPUT_DIR.exists() else []
+        sub = sorted((p for p in OUTPUT_DIR.glob("*/*") if p.suffix.lower() in self.EXTS),
+                     key=lambda p: (p.parent.name, p.name)) if OUTPUT_DIR.exists() else []
+        self.files = top + sub
         for p in self.files:
-            self.listbox.insert("end", p.name)
+            self.listbox.insert("end", p.relative_to(OUTPUT_DIR).as_posix())
         if not self.files:
             self.listbox.insert("end", "(尚無輸出，請先訓練)")
 

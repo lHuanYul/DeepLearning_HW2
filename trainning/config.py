@@ -24,6 +24,7 @@ OUTPUT_NAMES = {
     "report": "2-4_模型評估報告.txt",
     "confusion": "2-4_模型評估混淆矩陣.png",
     "predictions": "2-5_測試集預測結果.png",
+    "errors": "2-5_測試集錯誤樣本.png",
     "model": "最佳模型權重.pt",
     "loss_table": "3-1_不同損失函數比較表",
     "loss_curve": "3-1_不同損失函數驗證準確率曲線.png",
@@ -33,6 +34,9 @@ OUTPUT_NAMES = {
     "arch_table": "3-3_可調參數個數比較表",
     "arch_curve": "3-3_可調參數個數驗證準確率曲線.png",
     "arch_params": "3-3_可調參數個數與準確率及訓練時間.png",
+    # 延伸分析 (非作業必要項目)
+    "feature_maps": "延伸1_卷積層特徵圖.png",
+    "multiseed_table": "延伸2_多種子重複實驗表",
 }
 
 # ──────────────────────────────── 資料 ────────────────────────────────
@@ -42,13 +46,15 @@ IMAGE_SIZE = 64
 IN_CHANNELS = 3
 # 訓練 / 驗證 / 測試比例 (只有方式 B 才會用到；方式 A 已事先切好)
 SPLIT_RATIO = (0.7, 0.2, 0.1)
-# DataLoader 讀圖的子行程數；Windows 建議 0 (多行程啟動慢且易出錯)
-NUM_WORKERS = 0
 # 亂數種子：固定權重初始化、資料打亂、抽樣圖片，讓結果可重現
 SEED = 42
 
 # 是否對訓練集做資料增強 (隨機翻轉、旋轉、色彩變化)；驗證 / 測試集一律不增強
 AUGMENT = True
+# 隨機旋轉的最大角度 (±度)；0 為不旋轉
+ROTATION = 15
+# 亮度 / 對比 / 飽和度的隨機變化幅度 (±比例)；0 為不變化
+COLOR_JITTER = 0.2
 # 正規化用的各通道平均值與標準差 (ImageNet 統計值)：x = (x - mean) / std
 NORMALIZE_MEAN = (0.485, 0.456, 0.406)
 NORMALIZE_STD = (0.229, 0.224, 0.225)
@@ -143,6 +149,15 @@ ARCH_OPTIONS = [
 ]
 # 比較實驗中每組設定訓練的 epoch 數 (比主訓練少以節省時間)
 COMPARE_EPOCHS = 15
+# 收斂速度：比較表會列出「驗證準確率第一次達到此值的 epoch」(未達則標示「未達」)，曲線圖也會畫參考線
+CONVERGE_ACC = 0.8
+
+# 多種子重複實驗：同一設定換不同亂數種子重訓，以平均 ± 標準差判斷差距是否大於隨機波動
+# 只在 RUN_COMPARISON 開啟時執行；每組訓練 COMPARE_EPOCHS 個 epoch
+RUN_MULTISEED = True
+# 要重複的架構 (名稱需在 ARCH_OPTIONS 中)
+MULTISEED_ARCHS = ["baseline", "wide"]
+MULTISEED_SEEDS = [1, 2, 3]
 # 主訓練後是否執行比較實驗 (損失函數 / 優化器 / 架構)；GUI 勾選框會透過環境變數切換
 RUN_COMPARISON = os.environ.get("HW2_RUN_COMPARISON", "1") == "1"
 
@@ -151,5 +166,11 @@ RUN_COMPARISON = os.environ.get("HW2_RUN_COMPARISON", "1") == "1"
 SAMPLE_GRID = (5, 5)
 # 測試集預測結果顯示格數 (列, 行)
 PRED_GRID = (5, 5)
+# 錯誤樣本圖最多顯示幾張 (依信心度由高到低，最「有把握卻答錯」的排前面)
+ERROR_SAMPLES = 20
+# 評估報告列出最常混淆的前幾組類別
+TOP_CONFUSIONS = 5
+# 特徵圖：第一層與最後一層卷積各顯示幾個通道
+FEATURE_MAP_CHANNELS = 8
 # 是否跳出圖表視窗；False 則只存檔 (GUI 執行時會透過環境變數關閉)
 SHOW_PLOTS = os.environ.get("HW2_SHOW_PLOTS", "1") == "1"

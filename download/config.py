@@ -43,7 +43,9 @@ DEDUP_SIZE = 24
 # 類別過多時只取前 N 類 (依圖片數多到少)；None 為全部
 MAX_CLASSES = None
 # 每類最多取幾張 (切分後依比例抽樣，縮短訓練時間)；None 為全部
-MAX_PER_CLASS = 200
+# 三個資料集統一每類 400 張 (訓練 280 / 驗證 80 / 測試 40)，結果才能互相比較：
+#   flowers 5 類 × 400 = 2,000 張，剛好達到作業下限；fruit 少數類別原始不足 400 張 (最少 392)
+MAX_PER_CLASS = 400
 # 少於此張數的類別捨棄
 MIN_PER_CLASS = 10
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"}

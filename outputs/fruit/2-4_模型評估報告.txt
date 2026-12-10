@@ -1,0 +1,43 @@
+測試損失 Test loss 0.0280
+測試準確率 Test acc 0.9955
+
+class 類別            precision 精確率     recall 召回率         f1 F1分數    support 樣本數
+Apple Braeburn                  1.0000            1.0000            1.0000                40
+Apple Granny Smith              1.0000            1.0000            1.0000                40
+Apricot                         1.0000            1.0000            1.0000                40
+Avocado                         1.0000            1.0000            1.0000                40
+Banana                          1.0000            1.0000            1.0000                40
+Blueberry                       1.0000            1.0000            1.0000                40
+Cactus fruit                    1.0000            0.9000            0.9474                40
+Cantaloupe                      0.9524            1.0000            0.9756                40
+Cherry                          1.0000            1.0000            1.0000                40
+Clementine                      1.0000            1.0000            1.0000                40
+Corn                            1.0000            1.0000            1.0000                40
+Cucumber Ripe                   1.0000            1.0000            1.0000                39
+Grape Blue                      1.0000            1.0000            1.0000                40
+Kiwi                            1.0000            1.0000            1.0000                40
+Lemon                           0.9048            0.9500            0.9268                40
+Limes                           1.0000            1.0000            1.0000                40
+Mango                           1.0000            1.0000            1.0000                40
+Onion White                     1.0000            1.0000            1.0000                40
+Orange                          1.0000            1.0000            1.0000                40
+Papaya                          1.0000            1.0000            1.0000                40
+Passion Fruit                   1.0000            1.0000            1.0000                40
+Peach                           1.0000            1.0000            1.0000                40
+Pear                            1.0000            1.0000            1.0000                40
+Pepper Green                    1.0000            1.0000            1.0000                40
+Pepper Red                      1.0000            1.0000            1.0000                40
+Pineapple                       1.0000            1.0000            1.0000                40
+Plum                            1.0000            1.0000            1.0000                40
+Pomegranate                     1.0000            1.0000            1.0000                40
+Potato Red                      1.0000            1.0000            1.0000                40
+Raspberry                       1.0000            1.0000            1.0000                40
+Strawberry                      1.0000            1.0000            1.0000                40
+Tomato                          1.0000            1.0000            1.0000                40
+Watermelon                      1.0000            1.0000            1.0000                40
+accuracy 準確率                                                     0.9955              1319
+macro avg 宏平均                0.9957            0.9955            0.9954              1319
+
+最常混淆的類別 Top 5 confusions (真實 true → 預測 pred)
+  Cactus fruit → Lemon：4 張 (佔 Cactus fruit 測試圖的 10.0%)
+  Lemon → Cantaloupe：2 張 (佔 Lemon 測試圖的 5.0%)

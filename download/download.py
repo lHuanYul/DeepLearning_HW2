@@ -4,6 +4,7 @@
     python download/download.py                 # 下載 config.ACTIVE 指定的資料集
     python download/download.py --dataset fruit
     python download/download.py --dataset flowers  # 第二種資料集：花卉 5 類
+    python download/download.py --dataset vegetable  # 第三種資料集：蔬菜 15 類
     python download/download.py --force         # 重新下載並重新整理
 
 流程：

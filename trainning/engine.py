@@ -156,7 +156,7 @@ def predict(model, loader, device):
     for x, y in loader:
         logits = model(x.to(device))
         p = logits.softmax(1).cpu()
-        ys.append(y)
+        ys.append(y.cpu())
         probs.append(p)
         preds.append(p.argmax(1))
     return torch.cat(ys), torch.cat(preds), torch.cat(probs)
@@ -187,6 +187,21 @@ def classification_report(y_true, y_pred, classes):
     lines.append(pad("macro avg 宏平均", w) + "".join(pad(v, n, right=True) for v in (
         f"{precision.mean():.4f}", f"{recall.mean():.4f}", f"{f1.mean():.4f}", f"{cm.sum():d}")))
     return cm, "\n".join(lines)
+
+
+def top_confusions(cm, classes, k=None):
+    """混淆矩陣中「真實 A → 預測 B」次數最多的前 k 組 (不含對角線)，回傳報告字串。"""
+    k = k or cfg.TOP_CONFUSIONS
+    off = cm.clone()
+    off.fill_diagonal_(0)
+    pairs = [(off[i, j].item(), i, j) for i in range(len(classes)) for j in range(len(classes)) if off[i, j] > 0]
+    pairs.sort(reverse=True)
+    lines = [f"最常混淆的類別 Top {k} confusions (真實 true → 預測 pred)"]
+    if not pairs:
+        lines.append("  (測試集沒有預測錯誤)")
+    for n, i, j in pairs[:k]:
+        lines.append(f"  {classes[i]} → {classes[j]}：{n} 張 (佔 {classes[i]} 測試圖的 {n / cm[i].sum().item():.1%})")
+    return "\n".join(lines)
 
 
 def text_width(text):
